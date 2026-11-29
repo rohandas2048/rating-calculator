@@ -42,14 +42,64 @@ export function resize<T>(rows: T[], n: number, blank: () => T): T[] {
 
 export type Result = '' | '1' | '0.5' | '0';
 
-export function ResultSelect({ value, label, onChange }: { value: Result; label: string; onChange: (r: Result) => void }) {
+const RESULTS: { value: Exclude<Result, ''>; label: string; cls: string }[] = [
+  { value: '1', label: '1', cls: 'win' },
+  { value: '0.5', label: '½', cls: 'draw' },
+  { value: '0', label: '0', cls: 'loss' },
+];
+
+/** One click to set a result; clicking the chosen one again clears it. Off the Tab path, so tabbing stays on the inputs. */
+export function ResultPicker({ value, label, onChange }: { value: Result; label: string; onChange: (r: Result) => void }) {
   return (
-    <select className={`result r-${value === '0.5' ? 'draw' : value === '1' ? 'win' : value === '0' ? 'loss' : 'none'}`} value={value} aria-label={label} onChange={(e) => onChange(e.target.value as Result)}>
-      <option value="">–</option>
-      <option value="1">1</option>
-      <option value="0.5">½</option>
-      <option value="0">0</option>
-    </select>
+    <div className="picker" role="radiogroup" aria-label={label}>
+      {RESULTS.map((r) => (
+        <button
+          key={r.value}
+          type="button"
+          role="radio"
+          tabIndex={-1}
+          aria-checked={value === r.value}
+          className={value === r.value ? `on ${r.cls}` : ''}
+          onClick={() => onChange(value === r.value ? '' : r.value)}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export interface GridRow {
+  label: string;
+  cell: (i: number) => ReactNode;
+  className?: string;
+}
+
+/** Games as columns, one row per field, so Tab runs along a row from game to game. */
+export function GameGrid({ n, rows }: { n: number; rows: GridRow[] }) {
+  return (
+    <div className="grid-scroll">
+      <table className="grid">
+        <thead>
+          <tr>
+            <th />
+            {Array.from({ length: n }, (_, i) => (
+              <th key={i}>{i + 1}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label} className={r.className}>
+              <th scope="row">{r.label}</th>
+              {Array.from({ length: n }, (_, i) => (
+                <td key={i}>{r.cell(i)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

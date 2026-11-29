@@ -56,7 +56,7 @@ export function App() {
       </header>
       {system === 'fide' ? <FideView /> : <UscfView />}
       <p className="muted hint">
-        estimates only; official ratings may differ by a point. results left at “–” aren’t counted, so you can fill in a tournament as it goes. keys: f, u.
+        estimates only; official ratings may differ by a point. games with no result picked aren’t counted (click a result again to clear it), so you can fill in a tournament as it goes. keys: f, u.
       </p>
     </div>
   );

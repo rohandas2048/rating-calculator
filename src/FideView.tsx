@@ -1,5 +1,5 @@
 import { K_OPTIONS, NORMS, TITLES, expected, norm, performance, ratingChange, type NormGame, type NormKind, type Title } from './fide.ts';
-import { Field, ResultSelect, Stat, fmtNum, fmtScore, fmtSigned, gameCount, num, resize, signClass, useStored, type Result } from './ui.tsx';
+import { Field, GameGrid, ResultPicker, Stat, fmtNum, fmtScore, fmtSigned, gameCount, num, resize, signClass, useStored, type Result } from './ui.tsx';
 
 interface Row {
   rating: string;
@@ -38,6 +38,12 @@ export function FideView() {
   const normGames: NormGame[] = played.map(({ rating, title, fed, score }) => ({ rating, title, fed, score }));
   const normResults = (Object.keys(NORMS) as NormKind[]).map((k) => norm(k, normGames, s.fed));
   const unrated = played.length - rated.length;
+  const perGame = rows.map((r) => {
+    const opp = num(r.rating);
+    const pd = own !== undefined && opp !== undefined ? expected(own, opp) : undefined;
+    const delta = pd !== undefined && r.result !== '' && change ? change.k * (Number(r.result) - pd) : undefined;
+    return { pd, delta };
+  });
 
   return (
     <div className="calc">
@@ -73,50 +79,33 @@ export function FideView() {
           {n === 0 ? (
             <p className="muted">enter the number of games above.</p>
           ) : (
-            <table className="games">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>opponent rating</th>
-                  <th>title</th>
-                  <th>fed</th>
-                  <th>result</th>
-                  <th className="right grow">expected</th>
-                  <th className="right">change</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => {
-                  const opp = num(r.rating);
-                  const pd = own !== undefined && opp !== undefined ? expected(own, opp) : undefined;
-                  const delta = pd !== undefined && r.result !== '' && change ? change.k * (Number(r.result) - pd) : undefined;
-                  return (
-                    <tr key={i}>
-                      <td className="idx">{i + 1}</td>
-                      <td>
-                        <input type="text" inputMode="numeric" value={r.rating} placeholder={r.result ? 'unrated' : ''} aria-label={`game ${i + 1} opponent rating`} onChange={(e) => setRow(i, { rating: e.target.value })} />
-                      </td>
-                      <td>
-                        <select value={r.title} aria-label={`game ${i + 1} opponent title`} onChange={(e) => setRow(i, { title: e.target.value as Title | '' })}>
-                          <option value="">–</option>
-                          {TITLES.map((t) => (
-                            <option key={t}>{t}</option>
-                          ))}
-                        </select>
-                      </td>
-                      <td>
-                        <input type="text" className="fed" value={r.fed} maxLength={3} aria-label={`game ${i + 1} opponent federation`} onChange={(e) => setRow(i, { fed: e.target.value.toUpperCase() })} />
-                      </td>
-                      <td>
-                        <ResultSelect value={r.result} label={`game ${i + 1} result`} onChange={(result) => setRow(i, { result })} />
-                      </td>
-                      <td className="right num-cell">{pd === undefined ? '' : pd.toFixed(2)}</td>
-                      <td className={`right num-cell ${signClass(delta)}`}>{delta === undefined ? '' : fmtSigned(delta)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <GameGrid
+              n={n}
+              rows={[
+                {
+                  label: 'rating',
+                  cell: (i) => <input type="text" inputMode="numeric" value={rows[i].rating} placeholder={rows[i].result ? 'unr.' : ''} aria-label={`game ${i + 1} opponent rating`} onChange={(e) => setRow(i, { rating: e.target.value })} />,
+                },
+                {
+                  label: 'title',
+                  cell: (i) => (
+                    <select value={rows[i].title} aria-label={`game ${i + 1} opponent title`} onChange={(e) => setRow(i, { title: e.target.value as Title | '' })}>
+                      <option value="">–</option>
+                      {TITLES.map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  ),
+                },
+                {
+                  label: 'fed',
+                  cell: (i) => <input type="text" value={rows[i].fed} maxLength={3} aria-label={`game ${i + 1} opponent federation`} onChange={(e) => setRow(i, { fed: e.target.value.toUpperCase() })} />,
+                },
+                { label: 'result', cell: (i) => <ResultPicker value={rows[i].result} label={`game ${i + 1} result`} onChange={(result) => setRow(i, { result })} /> },
+                { label: 'expected', className: 'out sep', cell: (i) => (perGame[i].pd === undefined ? '' : perGame[i].pd!.toFixed(2)) },
+                { label: 'change', className: 'out', cell: (i) => <span className={signClass(perGame[i].delta)}>{perGame[i].delta === undefined ? '' : fmtSigned(perGame[i].delta)}</span> },
+              ]}
+            />
           )}
           {unrated > 0 && <p className="muted table-note">{unrated} game{unrated > 1 ? 's' : ''} against unrated opponents: not rated, but counted at 1400 for norms.</p>}
         </section>

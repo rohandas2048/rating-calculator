@@ -1,5 +1,5 @@
 import { BONUS_B, norms, performance, rate, winExp, type PrevResults } from './uscf.ts';
-import { Field, ResultSelect, Stat, fmtNum, fmtScore, fmtSigned, gameCount, num, resize, signClass, useStored, type Result } from './ui.tsx';
+import { Field, GameGrid, ResultPicker, Stat, fmtNum, fmtScore, fmtSigned, gameCount, num, resize, signClass, useStored, type Result } from './ui.tsx';
 
 interface Row {
   rating: string;
@@ -81,34 +81,24 @@ export function UscfView() {
           {n === 0 ? (
             <p className="muted">enter the number of games above.</p>
           ) : (
-            <table className="games">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>opponent rating</th>
-                  <th>result</th>
-                  <th className="right grow">win expectancy</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => {
-                  const opp = num(r.rating);
-                  const we = own !== undefined && opp !== undefined ? winExp(own, opp) : undefined;
-                  return (
-                    <tr key={i}>
-                      <td className="idx">{i + 1}</td>
-                      <td>
-                        <input type="text" inputMode="numeric" value={r.rating} aria-label={`game ${i + 1} opponent rating`} onChange={(e) => setRow(i, { rating: e.target.value })} />
-                      </td>
-                      <td>
-                        <ResultSelect value={r.result} label={`game ${i + 1} result`} onChange={(result) => setRow(i, { result })} />
-                      </td>
-                      <td className="right num-cell">{we === undefined ? '' : we.toFixed(3)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <GameGrid
+              n={n}
+              rows={[
+                {
+                  label: 'rating',
+                  cell: (i) => <input type="text" inputMode="numeric" value={rows[i].rating} aria-label={`game ${i + 1} opponent rating`} onChange={(e) => setRow(i, { rating: e.target.value })} />,
+                },
+                { label: 'result', cell: (i) => <ResultPicker value={rows[i].result} label={`game ${i + 1} result`} onChange={(result) => setRow(i, { result })} /> },
+                {
+                  label: 'win exp.',
+                  className: 'out sep',
+                  cell: (i) => {
+                    const opp = num(rows[i].rating);
+                    return own !== undefined && opp !== undefined ? winExp(own, opp).toFixed(2) : '';
+                  },
+                },
+              ]}
+            />
           )}
           {missing > 0 && <p className="muted table-note">{missing} game{missing > 1 ? 's have' : ' has'} a result but no opponent rating; left out. for an unrated opponent, enter the rating they come out of the event with.</p>}
         </section>

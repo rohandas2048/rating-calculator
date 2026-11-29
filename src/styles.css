@@ -106,25 +106,46 @@ input::placeholder { color: #aaa; }
 .check input { margin: 0; }
 .k-blurb { margin-top: 10px !important; }
 
-/* the opponents table */
-.games { width: 100%; border-collapse: collapse; font-size: 13px; }
-.games th { padding: 0 8px 6px 0; font-size: 11px; font-weight: normal; color: var(--muted); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
-.games td { padding: 3px 8px 3px 0; border-bottom: 1px solid #f0f0f0; }
-.games tr:last-child td { border-bottom: none; }
-.games input[type='text'], .games select { padding: 4px 6px; font-size: 13px; }
-.games td:nth-child(2) input { width: 110px; }
-/* the first number column takes the slack, so the inputs stay together on the left */
-.games .grow { width: 100%; }
-.games select { width: auto; }
-.games input.fed { width: 56px; text-transform: uppercase; }
-.games .idx { color: var(--faint); text-align: right; width: 1px; }
-.games .right { text-align: right; }
-.games .num-cell { min-width: 72px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.games tbody tr:hover td { background: #fafafa; }
-select.result { min-width: 52px; text-align: center; }
-select.result.r-win { background: var(--hit-soft); border-color: var(--hit); }
-select.result.r-loss { background: var(--miss-soft); border-color: var(--miss); }
-select.result.r-draw { background: var(--panel-2); }
+/* the games grid: one column per game, one row per field */
+.grid-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 4px; }
+.grid { border-collapse: collapse; font-size: 13px; }
+.grid th, .grid td { padding: 3px 3px; text-align: center; }
+.grid thead th { padding-bottom: 6px; font-size: 11px; font-weight: normal; color: var(--faint); border-bottom: 1px solid var(--rule); }
+.grid tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 10px;
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  background: var(--panel);
+}
+.grid td { min-width: 62px; }
+.grid input[type='text'] { width: 62px; padding: 4px 5px; font-size: 13px; text-align: center; }
+.grid select { width: 62px; padding: 4px 2px; font-size: 13px; }
+.grid tr.out td { font-variant-numeric: tabular-nums; color: var(--muted); }
+.grid tr.sep td, .grid tr.sep th { border-top: 1px solid var(--rule); padding-top: 6px; }
+
+/* one-click results */
+.picker { display: flex; width: 62px; margin: 0 auto; }
+.picker button {
+  flex: 1;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  border-radius: 0;
+  border-left-width: 0;
+}
+.picker button:first-child { border-left-width: 1px; border-radius: 4px 0 0 4px; }
+.picker button:last-child { border-radius: 0 4px 4px 0; }
+.picker button.on { font-weight: bold; color: var(--text); }
+.picker button.on.win { background: var(--hit-soft); color: var(--hit); }
+.picker button.on.draw { background: var(--panel-2); }
+.picker button.on.loss { background: var(--miss-soft); color: var(--miss); }
 .table-note { margin: 10px 0 0 !important; }
 
 /* the summary column */
@@ -163,5 +184,4 @@ select.result.r-draw { background: var(--panel-2); }
 @media (max-width: 560px) {
   .app { padding-top: 20px; }
   .save-state { margin-left: 0; flex-basis: 100%; }
-  .games th:nth-child(6), .games td:nth-child(6) { display: none; }
-}
+  }
