@@ -1,0 +1,167 @@
+/* ============================================================
+   RATING CALC
+
+   Same monospace, light-panel look as the calendar: a #f4f4f4
+   ground, white cards with grey rules. Colour carries meaning
+   only: green for gains and earned norms, red for losses.
+   ============================================================ */
+
+:root {
+  --bg: #f4f4f4;
+  --panel: #ffffff;
+  --panel-2: #eeeeee;
+  --line: #bbbbbb;
+  --rule: #dddddd;
+  --field: #999999;
+  --text: #111111;
+  --muted: #666666;
+  --faint: #888888;
+  --hit: #2f7d32;
+  --hit-soft: #e9f3e9;
+  --miss: #aa0000;
+  --miss-soft: #fbeaea;
+  --warn: #a8650c;
+  --warn-soft: #fbf1e3;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 monospace;
+}
+
+input, select, button { font-family: monospace; font-size: 14px; }
+
+button {
+  padding: 9px 16px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--field);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:hover { background: var(--panel-2); }
+
+input[type='text'], select {
+  width: 100%;
+  padding: 8px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--field);
+  border-radius: 4px;
+}
+input:focus, select:focus { outline: none; border-color: #555; }
+input:disabled { background: #fafafa; color: var(--faint); border-color: var(--rule); }
+input::placeholder { color: #aaa; }
+
+.muted { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.up { color: var(--hit); }
+.down { color: var(--miss); }
+
+/* ---- shell ---- */
+
+.app {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.top h1 { margin: 0; font-size: 22px; }
+.save-state { margin-left: auto; font-size: 12px; color: var(--faint); }
+
+.modes { display: flex; gap: 8px; flex-wrap: wrap; }
+.modes button.active { font-weight: bold; border-color: #555; background: var(--panel-2); }
+
+.hint { margin-top: 16px; }
+
+/* ---- calculator ---- */
+
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+.calc-main { display: grid; gap: 14px; min-width: 0; }
+
+.card { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.card > .muted { margin: 0; }
+
+.fields { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.field { display: grid; gap: 3px; flex: 1; min-width: 120px; }
+.field > span { font-size: 11px; color: var(--muted); }
+.field:has(.short) { flex: 0 0 96px; min-width: 96px; }
+.fields.extras { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.fields.extras .field { flex: 0 0 220px; }
+.check { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; font-size: 13px; cursor: pointer; }
+.check input { margin: 0; }
+.k-blurb { margin-top: 10px !important; }
+
+/* the opponents table */
+.games { width: 100%; border-collapse: collapse; font-size: 13px; }
+.games th { padding: 0 8px 6px 0; font-size: 11px; font-weight: normal; color: var(--muted); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.games td { padding: 3px 8px 3px 0; border-bottom: 1px solid #f0f0f0; }
+.games tr:last-child td { border-bottom: none; }
+.games input[type='text'], .games select { padding: 4px 6px; font-size: 13px; }
+.games td:nth-child(2) input { width: 110px; }
+/* the first number column takes the slack, so the inputs stay together on the left */
+.games .grow { width: 100%; }
+.games select { width: auto; }
+.games input.fed { width: 56px; text-transform: uppercase; }
+.games .idx { color: var(--faint); text-align: right; width: 1px; }
+.games .right { text-align: right; }
+.games .num-cell { min-width: 72px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.games tbody tr:hover td { background: #fafafa; }
+select.result { min-width: 52px; text-align: center; }
+select.result.r-win { background: var(--hit-soft); border-color: var(--hit); }
+select.result.r-loss { background: var(--miss-soft); border-color: var(--miss); }
+select.result.r-draw { background: var(--panel-2); }
+.table-note { margin: 10px 0 0 !important; }
+
+/* the summary column */
+.summary { position: sticky; top: 16px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.summary h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: normal; }
+.summary .big { margin: 2px 0 0; font-size: 32px; font-weight: bold; }
+.summary > .muted { margin: 0 0 12px; }
+.stats { list-style: none; margin: 0 0 16px; padding: 10px 0 0; display: grid; gap: 8px; border-top: 1px solid var(--rule); }
+.stats li { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; font-size: 13px; }
+.stats .muted { grid-column: 1 / -1; font-size: 11px; }
+
+.norms-head { padding-top: 10px; border-top: 1px solid var(--rule); }
+.norms { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 3px; }
+.norms > li { background: #fafafa; border: 1px solid var(--rule); border-left: 3px solid var(--rule); border-radius: 4px; font-size: 13px; }
+.norms > li.ok { background: var(--hit-soft); border-left-color: var(--hit); }
+.norms > li.maybe { background: var(--warn-soft); border-left-color: var(--warn); }
+.norms summary, .norm-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 4px 8px; }
+.norms summary { cursor: pointer; list-style: none; }
+.norms summary::-webkit-details-marker { display: none; }
+.norms summary:hover { background: rgba(0, 0, 0, 0.03); }
+.norm-name { font-weight: bold; }
+.norm-state { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok .norm-state { color: var(--hit); font-weight: bold; }
+.norm-rp { text-align: right; font-variant-numeric: tabular-nums; }
+.norms.uscf .norm-state { color: var(--text); }
+.checks { list-style: none; margin: 0; padding: 4px 8px 8px; display: grid; gap: 2px; font-size: 11px; border-top: 1px solid var(--rule); }
+.checks .pass span { color: var(--hit); }
+.checks .fail { color: var(--miss); }
+.checks .unknown { color: var(--faint); }
+.summary > .muted:last-child { margin: 0; }
+
+@media (max-width: 760px) {
+  .calc { grid-template-columns: 1fr; }
+  .summary { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+  .app { padding-top: 20px; }
+  .save-state { margin-left: 0; flex-basis: 100%; }
+  .games th:nth-child(6), .games td:nth-child(6) { display: none; }
+}
